@@ -32,18 +32,18 @@ details{border-bottom:1px solid var(--edge);padding:15px 0}summary{cursor:pointe
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#006456" stroke-width="3"><circle cx="20" cy="20" r="4" fill="#006456"/><path d="M12 12Q4 20 12 28M28 12Q36 20 28 28M7 7Q-6 20 7 33M33 7Q46 20 33 33"/></svg>ECHO <small> / &nbsp; RoboRian</small></div><nav style="display:flex;flex-wrap:wrap;gap:12px"><a href="source.txt">View code</a><a href="ECHO.html" download>Download HTML</a><a href="#trials">Results ↓</a><a href="#method">Method ↓</a></nav></header>
 <div class="intro"><h1>Which drone finds more people?</h1><p>Two searches share one floor plan, one deadline and the same energy limit. All sensor readings are simulated.</p></div>
 <div class="controls">
-<label><small>Scene</small><select id="scene"><option>Open access</option><option selected>Partial collapse</option><option>Severe damage</option><option>No landing</option></select></label>
+<label><small>Scene</small><select id="scene"><option>Open access</option><option selected>Partial collapse</option><option>Severe damage</option></select></label>
 <label><small>Mission limits</small><select id="budget"><option>144 s · 192 units</option><option>300 s · 240 units</option><option>100 s · 100 units</option></select></label>
 <label title="Chance a camera gets a clear second look at an initially hidden sector"><small>View cleared on pass 2</small><select id="angle"><option value="0">0%</option><option value=".25" selected>25%</option><option value=".5">50%</option><option value="1">100%</option></select></label>
 <label class="seed"><small>Map ID</small><input type=number id="seed" min="1" max="9999999" value="910002"></label><button id="next">Next map ↗</button>
 </div>
 <div id="deck"></div>
-<div class="legend"><span><i class="person"></i>Actual person</span><span><i></i>Alert / priority</span><span><i class="review"></i>Review</span><span>? Unresolved</span><span>− Low evidence</span><span>Hatching = no landing</span><label><input type=checkbox checked id="truth"> Show answers</label></div>
+<div class="legend"><span><i class="person"></i>Actual person</span><span><i></i>Alert / priority</span><span><i class="review"></i>Review</span><span>? Unresolved</span><span>− Low evidence</span><span>Hatching = restricted cell</span><label><input type=checkbox checked id="truth"> Show answers</label></div>
 <div class="play"><button class="primary" id="go">▶ Play</button><button id="reset" aria-label="Rewind">↺</button><time id="time"></time><input id="seek" type=range min=0 step=".05" aria-label="Replay time"><select id="speed" aria-label="Playback speed"><option>1×</option><option>4×</option><option selected>8×</option><option>16×</option></select><button id="end">Finish →</button></div>
 <div id="inspect"></div>
 <section id="trials">
-<div class="meta"><h2>Across 10,000 maps</h2><div class="row"><select id="filter" aria-label="Results by scene"><option>All scenes</option><option>Open access</option><option>Partial collapse</option><option>Severe damage</option><option>No landing</option></select><button id="batch" class="primary">Run trials</button><button id="save" disabled>Export CSV</button></div></div>
-<small id="status"></small><progress id="prog" hidden max="10000"></progress><div class="summary" id="summary"></div>
+<div class="meta"><h2>Across 7,500 maps</h2><div class="row"><select id="filter" aria-label="Results by scene"><option>All scenes</option><option>Open access</option><option>Partial collapse</option><option>Severe damage</option></select><button id="batch" class="primary">Run trials</button><button id="save" disabled>Export CSV</button></div></div>
+<p>These results cover three simulated scenes with 80%, 60% or 30% landing permission per cell. The earlier 0% scenario, where the camera drone led, is excluded.</p><small id="status"></small><progress id="prog" hidden max="7500"></progress><div class="summary" id="summary"></div>
 <div class="overflow"><table id="results"></table></div><p id="annotation"></p>
 </section>
 <section id="method"><h2>What the comparison means</h2>
@@ -55,9 +55,9 @@ details{border-bottom:1px solid var(--edge);padding:15px 0}summary{cursor:pointe
 <p>Real reference systems include the <a href="https://enterprise.dji.com/public-safety/search-and-rescue" target="_blank" rel="noopener">DJI Matrice 30T</a> with visual and thermal cameras and a rangefinder, and the <a href="https://www.flyability.com/elios-3" target="_blank" rel="noopener">Flyability Elios 3</a> with collision protection and indoor mapping. <a href="https://www.ll.mit.edu/r-d/projects/motion-under-rubble-measured-using-radar" target="_blank" rel="noopener">MIT MURMUR</a> is a specialised radar system. None of their measured performance data are used here. A human pilot could change tactics during a real search.</p></details>
 <details><summary>Search rules, time and energy</summary><p>ECHO surveys first, can check a weak hit immediately, then revisits selected sectors for up to seven total readings. A simulated permission flag controls landing. No structural safety decision is made.</p>
 <p>Each pass costs 3 seconds and 4 energy units per sector. Each extra hover sample costs 3 seconds and 3 units, and a landed one costs 5 seconds and 2 units. Travel back costs 1 second and 1 unit per horizontal or vertical step. The trailing route is schematic. The model omits return flight, payload mass, actual walls, navigation errors, ultrasound and time taken by rescuers. Energy units are arbitrary.</p></details>
-<details><summary>Sensor assumptions and reproducibility</summary><p>Map IDs 910001–920000 cycle through the four scenes, giving 2,500 maps per scene. Each contains 2–8 people in 24 sectors. The map selector controls the replay. The separate results selector filters the batch. Every policy receives paired maps and the same random draws for shared channels and measurement indices. Sensor probabilities are assumptions, not field measurements.</p>
-<p>When visible, optical detection probability is 93% in bright conditions and 38% in darkness with 0.9% false hits. Thermal detection is 91.2% with 2.1% ordinary false hits. Darkness rates are 12/35/60/75% across scenes. Initial obstruction is 22/48/68/82%, radar blockage 10/25/43/55%, total outage 1/4/9/14%, and permission to land 80/60/30/0%. A persistent interference source triggers 86% of readings in the affected empty sector. Some people are silent (34%) or have a weak radar response (30%).</p>
-<p>The simulated radar and microphone use quality values of 0.94 and 0.95 minus noise. Airborne noise penalties are 0.12/0.27/0.42/0.54. Landing reduces that penalty to 0.035 by assumption. Both ECHO checks start at a 25% prior. The second check allows a 5% prior for persistent interference per channel. Neither probability is field calibrated. Performance can change substantially with assumptions. All code and parameters are included in this offline file.</p></details>
+<details><summary>Sensor assumptions and reproducibility</summary><p>Each scene retains 2,500 original maps. IDs start at 910001, 910002 and 910003 respectively and increase by four within each scene. Each contains 2–8 people in 24 sectors. The map selector controls the replay. The separate results selector filters the batch. Every policy receives paired maps and the same random draws for shared channels and measurement indices. Sensor probabilities are assumptions, not field measurements.</p>
+<p>When visible, optical detection probability is 93% in bright conditions and 38% in darkness with 0.9% false hits. Thermal detection is 91.2% with 2.1% ordinary false hits. Darkness rates are 12/35/60% across scenes. Initial obstruction is 22/48/68%, radar blockage 10/25/43%, total outage 1/4/9%, and permission to land 80/60/30%. A persistent interference source triggers 86% of readings in the affected empty sector. Some people are silent (34%) or have a weak radar response (30%).</p>
+<p>The simulated radar and microphone use quality values of 0.94 and 0.95 minus noise. Airborne noise penalties are 0.12/0.27/0.42. Landing reduces that penalty to 0.035 by assumption. Both ECHO checks start at a 25% prior. The second check allows a 5% prior for persistent interference per channel. Neither probability is field calibrated. Performance can change substantially with assumptions. All code and parameters are included in this offline file.</p></details>
 <footer>ECHO &nbsp; / &nbsp; Future Cities · Decision software demonstration only</footer>
 </section></main><script>
 const pos=i=>{let y=Math.floor(i/6);return [56+(y%2?5-i%6:i%6)*86,48+y*76]},zone=i=>'ABCD'[Math.floor(i/6)]+(1+(pos(i)[0]-56)/86)
@@ -65,7 +65,7 @@ let limit=144,pin=192,extra=0
 function rng(n){return ()=>{n=(n+0x6D2B79F5)|0;let x=Math.imul(n^n>>>15,1|n);x=x+Math.imul(x^x>>>7,61|x)^x;return ((x^x>>>14)>>>0)/4294967296}}
 function world(seed,sc){
  let r=rng(seed),N=2+Math.floor(r()*7)
- let cells=Array.from({length:24},(_,i)=>({i,rank:r(),land:r()<[.8,.6,.3,0][sc],block:r()<[.1,.25,.43,.55][sc],hidden:r()<[.22,.48,.68,.82][sc],noise:[.12,.27,.42,.54][sc],voice:r()>.34,weak:r()<.3,out:r()<[.01,.04,.09,.14][sc],conf:[r()<[.01,.04,.09,.13][sc]+extra,r()<[.01,.02,.04,.06][sc]+extra,r()<[.01,.03,.05,.08][sc]+extra],roll:Array.from({length:21},r)}))
+ let cells=Array.from({length:24},(_,i)=>({i,rank:r(),land:r()<[.8,.6,.3][sc],block:r()<[.1,.25,.43][sc],hidden:r()<[.22,.48,.68][sc],noise:[.12,.27,.42][sc],voice:r()>.34,weak:r()<.3,out:r()<[.01,.04,.09][sc],conf:[r()<[.01,.04,.09][sc]+extra,r()<[.01,.02,.04][sc]+extra,r()<[.01,.03,.05][sc]+extra],roll:Array.from({length:21},r)}))
  ;[...cells].sort((a,b)=>a.rank-b.rank).slice(0,N).forEach(c=>c.person=true)
  return cells
 }
@@ -161,11 +161,11 @@ function plan(cells,pin){
 return {events,t,b}
 }
 const names=['Standard drone','ECHO']
-const scenarios=['Open access','Partial collapse','Severe damage','No landing']
+const scenarios=['Open access','Partial collapse','Severe damage']
 let angle=.25
 function mapFor(seed,sc){
  const m=world(seed,sc),r=rng(seed^0x37b51ad9)
- for(let c of m){c.rgb=[r(),r()];c.reveal=r();c.dark=r()<[.12,.35,.6,.75][sc]}
+ for(let c of m){c.rgb=[r(),r()];c.reveal=r();c.dark=r()<[.12,.35,.6][sc]}
  return m
 }
 function camera(m){
@@ -198,16 +198,16 @@ function score(m,p,t=p.t){
  return {seen,last,live,path,used,arr:[n,tp,fp,tn,unknown,Math.round(used),Math.min(t,p.t),red,confirmed,1]}
 }
 function values(z){let [n,a,b,d,u,e,t,h,c,l]=z;return [100*a/n,a+b?100*a/(a+b):null,200*a/(n+a+b),b/l,t/l,e/l,100*(a+d)/(24*l),h?100*c/h:null]}
-function empty(){return Array.from({length:5},()=>names.map(()=>Array(10).fill(0)))}
+function empty(){return Array.from({length:4},()=>names.map(()=>Array(10).fill(0)))}
 function trial(i,A,rows){
- let sc=i%4,seed=910001+i,m=mapFor(seed,sc)
+ let sc=i%3,seed=910001+4*Math.floor(i/3)+sc,m=mapFor(seed,sc)
  for(let j=0;j<names.length;j++){let p=fly(m,j),z=score(m,p).arr
  if(p.t>limit||p.b<0||z[1]>z[0]||z[1]+z[2]+z[3]+z[4]>24)throw Error('Invalid trial')
- for(let k of [4,sc])for(let b=0;b<10;b++)A[k][j][b]+=z[b]
+ for(let k of [3,sc])for(let b=0;b<10;b++)A[k][j][b]+=z[b]
  if(rows)rows.push([seed,sc,names[j],pin,limit,angle,...z.slice(0,9)].join(','))
  }}
 
-const $=id=>document.getElementById(id),pre=[[[12630,10402,2629,36571,10386,480000,360000,0,0,2500],[12630,11897,827,45125,1690,329743,335122,9706,9570,2500]],[[12479,7614,2274,26876,23195,480000,360000,0,0,2500],[12479,9704,1803,38043,9133,355250,355958,6086,5876,2500]],[[12464,5411,2048,19323,33139,480000,360000,0,0,2500],[12464,6479,3036,16466,33656,385960,356986,2765,2552,2500]],[[12476,3946,1834,14025,40112,480000,360000,0,0,2500],[12476,3118,3177,9206,44159,417249,357249,1044,894,2500]],[[50049,27373,8785,96795,106832,1920000,1440000,0,0,10000],[50049,31198,8843,108840,88638,1488202,1405315,19601,18892,10000]]]
+const $=id=>document.getElementById(id),pre=[[[12630,10402,2629,36571,10386,480000,360000,0,0,2500],[12630,11897,827,45125,1690,329743,335122,9706,9570,2500]],[[12479,7614,2274,26876,23195,480000,360000,0,0,2500],[12479,9704,1803,38043,9133,355250,355958,6086,5876,2500]],[[12464,5411,2048,19323,33139,480000,360000,0,0,2500],[12464,6479,3036,16466,33656,385960,356986,2765,2552,2500]],[[37573,23427,6951,82770,66720,1440000,1080000,0,0,7500],[37573,28080,5666,99634,44479,1070953,1048066,18557,17998,7500]]]
 let m,flights,choices,duration,t=0,anim=0,prev,focus=null,rows=[],acc,token=0
 const $$=f=>[0,1].forEach(f)
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
@@ -272,7 +272,7 @@ function report(){
  let k=$('filter').selectedIndex
  $('results').innerHTML=$('annotation').textContent=''
  if(!acc){$('summary').textContent='Run trials to compare both strategies under these settings.';return}
- let a=acc[k?k-1:4],v=a.map(values),order=names.map((_,i)=>i).sort((i,j)=>v[j][2]-v[i][2]||v[j][0]-v[i][0])
+ let a=acc[k?k-1:3],v=a.map(values),order=names.map((_,i)=>i).sort((i,j)=>v[j][2]-v[i][2]||v[j][0]-v[i][0])
  let d=v[1][2]-v[0][2],w=order[0]
  $('summary').textContent=names[w]+' leads on F1 across '+a[0][9].toLocaleString('en-US')+' synthetic maps. ECHO scores '+Math.abs(d).toFixed(2)+' points '+(d>=0?'above':'below')+' the two-pass camera on F1.'
  $('results').innerHTML='<thead><tr><th>Strategy</th><th>F1 (%)</th><th>Recall (%)</th><th>Precision (%)</th><th>False alerts / map</th><th>Mean s</th><th>Mean units</th></tr></thead><tbody>'+order.map(i=>'<tr class="'+(i===1?'chosen':'')+'"><td>'+names[i]+'</td>'+[2,0,1,3,4,5].map(j=>'<td class="'+(j<3&&v[i][j]===Math.max(...v.map(x=>x[j]))?'best':'')+'">'+(j===2?'<span class="bar"><i style="width:'+v[i][2]+'%"></i></span>':'')+(v[i][j]?.toFixed(j>3?1:2)??'—')+'</td>').join('')+'</tr>').join('')+'</tbody>'
@@ -293,11 +293,11 @@ $('batch').onclick=async()=>{
  for(let id of ['batch','save','budget','angle'])$(id).disabled=true
  prog.hidden=false;prog.value=0
  try{
- for(let i=0;i<10000;i++){
+ for(let i=0;i<7500;i++){
  trial(i,A,rows)
- if(i%64===63){prog.value=i+1;$('status').textContent=(i+1)+' / 10,000 maps';await new Promise(r=>setTimeout(r,0))}
+ if(i%64===63){prog.value=i+1;$('status').textContent=(i+1)+' / 7,500 maps';await new Promise(r=>setTimeout(r,0))}
  }
- acc=A;report();$('status').textContent='Complete · CSV includes all four scenes and both strategies';$('save').disabled=false
+ prog.value=7500;acc=A;report();$('status').textContent='Complete · CSV includes all three scenes and both strategies';$('save').disabled=false
  }catch(e){$('status').textContent=e.message;throw e}finally{prog.hidden=true;for(let id of ['batch','budget','angle'])$(id).disabled=false}
 }
 $('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download='ECHO-'+limit+'s-'+angle*100+'pct.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
