@@ -30,10 +30,9 @@ details{border-bottom:1px solid var(--edge);padding:15px 0}summary{cursor:pointe
 </style>
 <main>
 <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="#006456" stroke-width="3"><circle cx="20" cy="20" r="4" fill="#006456"/><path d="M12 12Q4 20 12 28M28 12Q36 20 28 28M7 7Q-6 20 7 33M33 7Q46 20 33 33"/></svg>ECHO <small> / &nbsp; RoboRian</small></div><nav style="display:flex;flex-wrap:wrap;gap:12px"><a href="#trials">Results ↓</a><a href="#method">Method ↓</a></nav></header>
-<div class="intro"><h1>Which drone finds more people?</h1><p>Standard sweeps twice. ECHO adds radar and audio when cameras disagree or lose sight. Both share the same limits. All sensor readings are simulated.</p></div>
+<div class="intro"><h1>Which drone finds more people?</h1><p>Both drones complete two camera passes. ECHO lands once at every eligible site for two quiet readings. Time and energy are measured without caps. All data are simulated.</p></div>
 <div class="controls">
 <label><small>Scene</small><select id="scene"><option>Open access</option><option selected>Partial collapse</option><option>Severe damage</option><option>No landing</option></select></label>
-<label><small>Mission limits</small><select id="budget"><option>144 s · 192 units</option><option>300 s · 240 units</option><option>100 s · 100 units</option></select></label>
 <label title="Chance a camera gets a clear second look at an initially hidden sector"><small>View cleared on pass 2</small><select id="angle"><option value="0">0%</option><option value=".25" selected>25%</option><option value=".5">50%</option><option value="1">100%</option></select></label>
 <label class="seed"><small>Map ID</small><input type=number id="seed" min="1" max="9999999" value="910002"></label><button id="next">Next map ↗</button>
 </div>
@@ -49,19 +48,18 @@ details{border-bottom:1px solid var(--edge);padding:15px 0}summary{cursor:pointe
 <section id="method"><h2>What the comparison means</h2>
 <details open><summary>How to read the scores</summary>
 <p>Recall is the percentage of simulated people flagged. Precision is the percentage of alerts that correspond to people. F1 is their harmonic mean. We use F1 to select the best overall balance and show recall separately because a missed person matters. In a tie, prefer higher recall. False alerts, time and energy are mission averages. Scores pool counts across maps. Unresolved and unvisited people count as misses.</p>
-<p>ECHO keeps every camera hit. A radar and audio pair also triggers review. Below 0.35 noise, repeated hits on one auxiliary channel qualify too. Priority needs two distinct channels including a camera hit or repeated radar. Unconfirmed auxiliary cues stay unresolved. Both tiers count as alerts. Click a sector to see its history. + hit, − no hit, × unavailable or off.</p></details>
+<p>ECHO keeps every camera hit. A radar and audio pair also triggers review. Repeated hits from one auxiliary channel qualify during stationary checks or below 0.35 airborne noise. Priority needs two distinct channels including a camera hit or repeated radar. Unconfirmed auxiliary cues stay unresolved. Both tiers count as alerts. Click a sector to see its history. + hit, − no hit, × unavailable or off.</p></details>
 <details><summary>What counts as a standard drone?</summary>
 <p>The camera baseline makes two passes in reverse order using visible and thermal imaging. Either positive signal flags the sector. Both need line of sight. The view control gives an initially hidden sector a chance to become visible on the second pass, except in a complete outage. Both aircraft use identical RGB and thermal draws at each angle.</p>
 <p>Real reference systems include the <a href="https://enterprise.dji.com/public-safety/search-and-rescue" target="_blank" rel="noopener">DJI Matrice 30T</a> with visual and thermal cameras and a rangefinder, and the <a href="https://www.flyability.com/elios-3" target="_blank" rel="noopener">Flyability Elios 3</a> with collision protection and indoor mapping. <a href="https://www.ll.mit.edu/r-d/projects/motion-under-rubble-measured-using-radar" target="_blank" rel="noopener">MIT MURMUR</a> is a specialised radar system. None of their measured performance data are used here. A human pilot could change tactics during a real search.</p></details>
-<details><summary>Search rules, time and energy</summary><p>ECHO uses RGB-D and thermal imaging. When the view is blocked or cameras disagree, it adds radar and audio if energy allows. At noise ≥ 0.50 ECHO reserves both passes for cameras. Otherwise it skips clear views where both cameras agreed on the first pass, risking misses. With one auxiliary hit and a still-blocked view, it can land for one quiet reading if it can fund the remaining camera sweep. Simulated depth rejects 15% of permitted sites plus outages. This is a geometry proxy, not structural clearance.</p>
-<p>Each pass costs 3 seconds and 4 energy units per sector. Concurrent auxiliary sensing costs 1 extra unit. Skipping a sector costs 1 second and 1 unit. A stationary check costs 5 seconds and 2 units. The trailing route is schematic. The model omits return flight, payload mass, actual walls, navigation errors, ultrasound and time taken by rescuers. Energy units are arbitrary.</p></details>
+<details open><summary>Flight plan and completion</summary><p>Both drones finish all 24 sectors twice with the same RGB and thermal draws. On the first pass ECHO lands once at each permitted site that passes a simulated depth check. It stops the rotors, samples radar and audio twice, then takes off. The depth proxy rejects 15% of permitted sites plus outages. It cannot establish structural safety.</p><p>At prohibited sites ECHO stays airborne. It adds radar and audio if cameras disagree or lose sight, except in high noise, when it uses cameras alone. The No landing scene always has high noise by design.</p><p>Each camera visit costs 3 s and 4 units. Airborne auxiliary sensing adds 1 unit. Landing and takeoff each cost 2 s and 3 units. Each quiet reading costs 5 s and 2 units. These are assumptions. The comparison measures completed missions with unequal resource use. No battery, deadline, return flight or structural dynamics are simulated.</p></details>
 <details><summary>Sensor assumptions and reproducibility</summary><p>Map IDs 910001–920000 cycle through the four scenes, giving 2,500 maps per scene. Each contains 2–8 people in 24 sectors. The map selector controls the replay. The separate results selector filters the batch. Every policy receives paired maps and the same random draws for shared channels and measurement indices. We adjusted the rules using these maps, so this is a development benchmark. Sensor probabilities are assumptions, not field measurements.</p>
 <p>When visible, optical detection probability is 93% in bright conditions and 38% in darkness with 0.9% false hits. Thermal detection is 91.2% with 2.1% ordinary false hits. Darkness rates are 12/35/60/75% across scenes. Initial obstruction is 22/48/68/82%, radar blockage 10/25/43/55%, total outage 1/4/9/14%, and permission to land 80/60/30/0%. A persistent interference source triggers 86% of readings in the affected empty sector. Some people are silent (34%) or have a weak radar response (30%).</p>
 <p>The simulated radar and microphone use quality values of 0.94 and 0.95 minus noise. Airborne noise penalties are 0.12/0.27/0.42/0.54. Landing reduces that penalty to 0.035 by assumption. At 0.50 or higher auxiliary sensing is off. These are simulated signals, not measured breathing or flight data.</p></details>
 <footer>ECHO &nbsp; / &nbsp; Future Cities · Decision software demonstration only</footer>
 </section></main><script>
 const pos=i=>{let y=Math.floor(i/6);return [56+(y%2?5-i%6:i%6)*86,48+y*76]},zone=i=>'ABCD'[Math.floor(i/6)]+(1+(pos(i)[0]-56)/86)
-let limit=144,pin=192,extra=0
+let extra=0
 function rng(n){return ()=>{n=(n+0x6D2B79F5)|0;let x=Math.imul(n^n>>>15,1|n);x=x+Math.imul(x^x>>>7,61|x)^x;return ((x^x>>>14)>>>0)/4294967296}}
 function world(seed,sc){
  let r=rng(seed),N=2+Math.floor(r()*7)
@@ -91,33 +89,32 @@ function listen(c,k,land){
  })
 }
 function fly(m,echo){
- let t=0,b=pin,events=[],hits=m.map(()=>[0,0,0,0]),visible=new Set()
+ let t=0,events=[],hits=m.map(()=>[0,0,0,0]),visible=new Set(),lands=0
  function log(i,kind,action,dt,cost,data={}){
- events.push({i,point:pos(i),kind,action,start:t,end:t+dt,cost,b,...data});t+=dt;b-=cost
+ events.push({i,point:pos(i),kind,action,start:t,end:t+dt,cost,...data});t+=dt
  }
  for(let k=0;k<2;k++)for(let z=0;z<24;z++){
  let i=k?23-z:z,c=m[i],h=hits[i]
- if(echo&&k&&c.noise<.5&&visible.has(i)&&h[0]===h[1]){
- if(t+1>limit||b<1)return {events,t,b}
- log(i,'move','Transit · cameras agree',1,1);continue
- }
- if(t+3>limit||b<4)return {events,t,b}
  let cam=image(c,k),blind=cam[0]===null
  if(!blind)visible.add(i)
- let aux=echo&&c.noise<.5&&(blind||cam[0]!==cam[1])&&b>=5+(!k?(23-z)*4:0)
- function read(signals,action,dt,cost){
+ let aux=echo&&!c.land&&c.noise<.5&&(blind||cam[0]!==cam[1])
+ function read(signals,action,dt,cost,kind='scan'){
  signals.forEach((v,j)=>{if(v)h[j]++})
  let diverse=h.filter(Boolean).length>=2
- let alert=h[0]||h[1]||(c.noise<.35&&(h[2]>=2||h[3]>=2))||diverse
+ let alert=h[0]||h[1]||((c.land||c.noise<.35)&&(h[2]>=2||h[3]>=2))||diverse
  let priority=diverse&&!!(h[0]||h[1]||h[2]>=2)
- let reason=priority?'Multiple channels':alert?'Check this lead':h.some(Boolean)?'Single unverified cue':visible.has(i)?'No camera hit':'View blocked'
- log(i,'scan',action,dt,cost,{signals:(echo&&signals.length===2?signals.concat([null,null]):signals).map(v=>v==null?'×':v?'+':'−').join(' '),s:alert?3:visible.has(i)&&!h.some(Boolean)?1:0,audit:echo?Number(priority):null,reason})
+ let reason=priority?'Multiple channels':alert?'Check this lead':h.some(Boolean)?'Unverified cue':visible.has(i)?'No camera hit':'View blocked'
+ log(i,kind,action,dt,cost,{signals:(echo&&signals.length===2?signals.concat([null,null]):signals).map(v=>v==null?'x':v?'+':'-').join(' '),s:alert?3:visible.has(i)&&!h.some(Boolean)?1:0,audit:echo?Number(priority):null,reason})
  }
- read(aux?cam.concat(listen(c,k,false)):cam,(k?'New angle':'Sweep')+(aux?(c.noise>=.5?' + radar':' + radar / mic'):''),3,aux?5:4)
- if(echo&&k&&blind&&c.land&&h[2]+h[3]===1&&t+5+3*i<=limit&&b>=2+4*i)
- read([null,null,...listen(c,2,true)],'Landed · listen',5,2)
+ read(aux?cam.concat(listen(c,k,false)):cam,(k?'New angle':'Fly')+(aux?' + radar / mic':''),3,aux?5:4)
+ if(echo&&!k&&c.land){
+ lands++
+ log(i,'move','Land',2,3)
+ for(let w=0;w<2;w++)read([null,null,...listen(c,w,true)],'Listen '+(w+1)+'/2',5,2,'listen')
+ log(i,'move','Take off',2,3)
  }
- return {events,t,b}
+ }
+ return {events,t,lands}
 }
 
 function score(m,p,t=p.t){
@@ -138,12 +135,12 @@ function empty(){return Array.from({length:5},()=>names.map(()=>Array(10).fill(0
 function trial(i,A,rows){
  let sc=i%4,seed=910001+i,m=mapFor(seed,sc)
  for(let j=0;j<names.length;j++){let p=fly(m,j),z=score(m,p).arr
- if(p.t>limit||p.b<0||z[1]>z[0]||z[1]+z[2]+z[3]+z[4]>24)throw Error('Invalid trial')
+ if(p.t!==144+14*p.lands||p.lands!==(j?m.filter(c=>c.land).length:0)||p.events.filter(e=>e.kind==='scan').length!==48||z[1]>z[0]||z[1]+z[2]+z[3]+z[4]>24)throw Error('Invalid trial')
  for(let k of [4,sc])for(let b=0;b<10;b++)A[k][j][b]+=z[b]
- if(rows)rows.push([seed,sc,names[j],pin,limit,angle,...z.slice(0,9)].join(','))
+ if(rows)rows.push([seed,sc,names[j],p.lands,angle,...z.slice(0,9)].join(','))
  }}
 
-const $=id=>document.getElementById(id),pre=[[[12630,10402,2629,36571,10386,480000,360000,0,0,2500],[12630,11934,1732,37502,8700,380645,277161,10898,10733,2500]],[[12479,7614,2274,26876,23195,480000,360000,0,0,2500],[12479,9866,2401,26822,20753,455198,306426,8102,7751,2500]],[[12464,5411,2048,19323,33139,480000,360000,0,0,2500],[12464,5917,1986,17672,34276,476521,305046,5091,4599,2500]],[[12476,3946,1834,14025,40112,480000,360000,0,0,2500],[12476,3946,1834,14025,40112,480000,360000,2377,2353,2500]],[[50049,27373,8785,96795,106832,1920000,1440000,0,0,10000],[50049,31663,7953,96021,103841,1792364,1248633,26468,25436,10000]]]
+const $=id=>document.getElementById(id),pre=[[[12630,10402,2629,36571,10386,480000,360000,0,0,2500],[12630,12006,3209,33822,10960,892818,922478,11281,10962,2500]],[[12479,7614,2274,26876,23195,480000,360000,0,0,2500],[12479,10401,3615,24745,21228,806375,772118,8704,8302,2500]],[[12464,5411,2048,19323,33139,480000,360000,0,0,2500],[12464,7224,3169,17700,31871,682709,554628,6004,5396,2500]],[[12476,3946,1834,14025,40112,480000,360000,0,0,2500],[12476,3946,1834,14025,40112,480000,360000,2377,2353,2500]],[[50049,27373,8785,96795,106832,1920000,1440000,0,0,10000],[50049,33577,11827,90292,104171,2861902,2609224,28366,27013,10000]]]
 let m,flights,choices,duration,t=0,anim=0,prev,focus=null,rows=[],acc,token=0
 const $$=f=>[0,1].forEach(f)
 const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
@@ -165,14 +162,14 @@ function render(j){
  let p=flights[j],z=score(m,p,t),{path,seen,live:e,last}=z,c=j?'#74ebce':'#ffad78'
  let [x,y]=path.at(-1)||[5,48],k=e?Math.min(1,(t-e.start)/(e.kind==='move'?1:1.35)):1
  if(e){x+=(e.point[0]-x)*k;y+=(e.point[1]-y)*k}
- let line=path.concat([[x,y]]).join(' '),r=e?.cost===2?15:23
+ let line=path.concat([[x,y]]).join(' '),r=e?.kind==='listen'?12:23
  $('live'+j).innerHTML=`<polyline points="${line}" fill="none" stroke="${c}" stroke-dasharray="4 4" stroke-width="1.9" opacity=".72"/>`+seen.map((a,i)=>{
  let [u,v]=pos(i),review=a.s===3&&a.audit!=null&&a.audit<.9,color=a.s===3?(review?'#ffb450':'#64edbb'):a.s===1?'#94adb2':'#ced3ef'
  return `<rect x="${u-40}" y="${v-35}" width="80" height="70" fill="${color}" opacity="${a.s===3?.19:.055}"/><text x="${u+24}" y="${v+27}" fill="${color}" font-size="18" font-weight="bold" text-anchor="middle">${a.s===3?'◆':a.s===1?'−':'?'}</text>`
  }).join('')+(focus==null?'':`<rect x="${pos(focus)[0]-40}" y="${pos(focus)[1]-35}" width="80" height="70" stroke="white" stroke-width="1.7" fill="none"/>`)+`<g transform="translate(${x} ${y})" stroke="${c}"><circle r="${r}" fill="${c}" opacity=".14"/><circle r="${r}" fill="none" stroke-dasharray="3 3"/><path d="M-9 -9L9 9M9 -9L-9 9" stroke-width="4"/>${[-1,1].flatMap(a=>[-1,1].map(b=>'<circle cx="'+a*9+'" cy="'+b*9+'" r="5" fill="#0c2125" stroke-width="2"/>')).join('')}<rect x="-4" y="-6" width="8" height="12" rx="3" fill="white"/></g>`
- $('action'+j).textContent=e?(e.kind==='move'?e.action:zone(e.i)+' / '+e.action):'Done in '+p.t+' s'
- $('fuel'+j).textContent=Math.ceil(pin-z.used)+' units left'
- let [n,tp,fp]=z.arr
+ $('action'+j).textContent=e?(zone(e.i)+' / '+e.action):'Done in '+p.t+' s'
+ $('fuel'+j).textContent=Math.round(z.used)+' units used'
+ if(j)$('tag1').textContent=p.lands?'Landings '+p.events.filter(a=>a.action==='Land'&&a.end<=t).length+'/'+p.lands:'Airborne only';let [n,tp,fp]=z.arr
  $('stats'+j).innerHTML=['Found','False alerts','Recall','Scanned'].map((v,i)=>'<div><small>'+v+'</small><strong>'+[tp+'/'+n,fp,(100*tp/n).toFixed(0)+'%',seen.filter(Boolean).length+'/24'][i]+'</strong></div>').join('')
  return z
 }
@@ -184,13 +181,13 @@ function draw(){
  let e=z.seen[i],count=flights[j].events.filter(a=>a.i===i&&a.end<=t&&a.kind!=='move').length
  let scoreText=!e?'Awaiting scan':e.s===3?(e.audit==null?'Alert':e.audit>=.9?'Priority':'Review'):e.s===1?'Low evidence':'Unresolved'
  let history=flights[j].events.filter(a=>a.i===i&&a.end<=t&&a.kind!=='move').map(a=>a.action+' &nbsp; '+a.signals).join('<br>')
- return '<div><b>'+(j?'B':'A')+' · '+scoreText+'</b><p>'+(e?(j?'RGB / heat / radar / mic':'RGB / heat')+'<br>'+history+(j?'<br>'+e.reason:''):'Select a scanned sector to inspect readings.')+'</p></div>'}).join('')
+ return '<div><b>'+(j?'B':'A')+' · '+scoreText+'</b><p>'+(e?(j?'RGB / heat / radar / mic':'RGB / heat')+'<br>'+history+(j?'<br>'+(m[i].land?'Landing eligible':'Airborne only')+' / '+e.reason:''):'Select a scanned sector to inspect readings.')+'</p></div>'}).join('')
 }
 function stop(){cancelAnimationFrame(anim);anim=0;$('go').textContent=t>=duration?'↻ Replay':'▶ Play'}
 function step(now){t=Math.min(duration,t+(now-prev)*parseInt($('speed').value)/1000);prev=now;draw();if(t>=duration)stop();else anim=requestAnimationFrame(step)}
 function loadMap(){
  m=mapFor(+$('seed').value,$('scene').selectedIndex);choices=[0,1];flights=choices.map(j=>fly(m,j));duration=Math.max(...flights.map(p=>p.t));$('seek').max=duration;t=0;focus=null;stop()
- $$(j=>{layout(j);$('title'+j).textContent=names[choices[j]];$('tag'+j).textContent=choices[j]===0?'RGB + thermal':m[0].noise>=.5?'Camera fallback':'Adaptive sensing'})
+ $$(j=>{layout(j);$('title'+j).textContent=names[choices[j]];$('tag'+j).textContent=choices[j]===0?'RGB + thermal':flights[1].lands?'Fly / Land / Listen':'Airborne only'})
  draw()
 }
 $('go').onclick=()=>{if(anim)return stop();if(t>=duration)t=0;prev=performance.now();$('go').textContent='Ⅱ Pause';anim=requestAnimationFrame(step)}
@@ -216,18 +213,18 @@ function report(){
  $('annotation').textContent='ECHO marked '+a[1][7].toLocaleString('en-US')+' of its '+(a[1][1]+a[1][2]).toLocaleString('en-US')+' alerts as priorities ('+(v[1][7]?.toFixed(2)??'—')+'% priority precision). Of '+a[1][0]+' people, ECHO flagged '+a[1][1]+' and missed '+(a[1][0]-a[1][1])+'. Standard flagged '+a[0][1]+' and missed '+(a[0][0]-a[0][1])+'.'
 }
 function configure(){
- ;[limit,pin]=[[144,192],[300,240],[100,100]][$('budget').selectedIndex];angle=+$('angle').value
- rows=[];acc=limit===144&&angle===.25?pre:null
+ angle=+$('angle').value
+ rows=[];acc=angle===.25?pre:null
  $('status').textContent=acc?'Precomputed results · Run trials to regenerate the raw CSV':'Settings changed'
  $('save').disabled=true;loadMap();report()
 }
 $('filter').onchange=report
-$('budget').onchange=$('angle').onchange=configure
+$('angle').onchange=configure
 $('batch').onclick=async()=>{
  let A=empty(),prog=$('prog')
- rows=['seed,scene,policy,energy_cap,time_cap,second_angle_chance,people,tp,fp,correct_low,unknown,energy,time,priority,correct_priority']
+ rows=['seed,scene,policy,landings,second_angle_chance,people,tp,fp,correct_low,unknown,energy,time,priority,correct_priority']
  acc=null;report();$('summary').textContent='Testing the same maps with each strategy…'
- for(let id of ['batch','save','budget','angle'])$(id).disabled=true
+ for(let id of ['batch','save','angle'])$(id).disabled=true
  prog.hidden=false;prog.value=0
  try{
  for(let i=0;i<10000;i++){
@@ -235,8 +232,8 @@ $('batch').onclick=async()=>{
  if(i%64===63){prog.value=i+1;$('status').textContent=(i+1)+' / 10,000 maps';await new Promise(r=>setTimeout(r,0))}
  }
  acc=A;report();$('status').textContent='Complete · CSV includes all four scenes and both strategies';$('save').disabled=false
- }catch(e){$('status').textContent=e.message;throw e}finally{prog.hidden=true;for(let id of ['batch','budget','angle'])$(id).disabled=false}
+ }catch(e){$('status').textContent=e.message;throw e}finally{prog.hidden=true;for(let id of ['batch','angle'])$(id).disabled=false}
 }
-$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download='ECHO-'+limit+'s-'+angle*100+'pct.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-configure();t=Math.round(duration*.39);draw()
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\r\n')],{type:'text/csv'}));a.download='ECHO-'+angle*100+'pct.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+configure();draw()
 </script></html>
